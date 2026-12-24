@@ -1,3 +1,4 @@
+#include <config.h>
 #include <stddef.h>
 #include <stdlib.h>
 #include <string.h>
@@ -27,31 +28,13 @@
 #  include <share.h>
 #endif /* VC++ _fsopen for share-allowed file read */
 
-#ifndef COMPAT53_HAVE_STRERROR_R
-#  if defined(__GLIBC__) || defined(_POSIX_VERSION) || defined(__APPLE__) || \
-      (!defined (__MINGW32__) && defined(__GNUC__) && (__GNUC__ < 6))
-#    define COMPAT53_HAVE_STRERROR_R 1
-#  else /* none of the defines matched: define to 0 */
-#    define COMPAT53_HAVE_STRERROR_R 0
-#  endif /* have strerror_r of some form */
-#endif /* strerror_r */
-
-#ifndef COMPAT53_HAVE_STRERROR_S
-#  if defined(_MSC_VER) || (defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L) || \
-      (defined(__STDC_LIB_EXT1__) && __STDC_LIB_EXT1__)
-#    define COMPAT53_HAVE_STRERROR_S 1
-#  else /* not VC++ or C11 */
-#    define COMPAT53_HAVE_STRERROR_S 0
-#  endif /* strerror_s from VC++ or C11 */
-#endif /* strerror_s */
-
 #ifndef COMPAT53_LUA_FILE_BUFFER_SIZE
 #  define COMPAT53_LUA_FILE_BUFFER_SIZE 4096
 #endif /* Lua File Buffer Size */
 
 
 static char* compat53_strerror (int en, char* buff, size_t sz) {
-#if COMPAT53_HAVE_STRERROR_R
+#ifdef HAVE_STRERROR_R
   /* use strerror_r here, because it's available on these specific platforms */
   if (sz > 0) {
     buff[0] = '\0';
@@ -68,7 +51,7 @@ static char* compat53_strerror (int en, char* buff, size_t sz) {
     }
   }
   return buff; /* sz is 0 *or* strerror_r wrote into the buffer */
-#elif COMPAT53_HAVE_STRERROR_S
+#elif defined(HAVE_STRERROR_S)
   /* for MSVC and other C11 implementations, use strerror_s since it's
    * provided by default by the libraries */
   strerror_s(buff, sz, en);
