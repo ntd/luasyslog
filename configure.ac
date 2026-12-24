@@ -37,7 +37,7 @@ AX_LUA_LIBS
 dnl Check for functions
 AC_HEADER_STDC
 AC_CHECK_HEADERS([syslog.h])
-AC_CHECK_FUNCS([strdup])
+AC_CHECK_FUNCS([strdup strerror_r strerror_s])
 AX_LUA_HEADERS
 
 dnl File generation
